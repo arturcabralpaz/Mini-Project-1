@@ -22,8 +22,8 @@ uint8_t select;  // joystick push
 //---------------------User debugging-----------------------
 
 #define TEST_TIMER 0		// Change to 1 if testing the timer
-#define TEST_PERIOD 800000  // Defined by user
-#define PERIOD 800000  		// Defined by user
+#define TEST_PERIOD 4000000  // Defined by user
+#define PERIOD 4000000  		// Defined by user
 
 unsigned long Count;   		// number of times thread loops
 
@@ -51,15 +51,57 @@ void Producer(void){
 	rxDataType data;
 	BSP_Joystick_Input(&rawX, &rawY, &select);
 	
-	// Your Code Here
-	
-#endif
+	deltaX = 0;
+	deltaY = 0;
+
+	// compare raw data to origin reference
+	if(rawX > origin[0])		deltaX = 1;
+	else if(rawX < origin[0])	deltaX = -1;
+	if(rawY > origin[1])		deltaY = 1;
+	else if(rawY < origin[1])	deltaY = -1;
+
+	// update next position
+	newX = x + deltaX;
+	newY = y + deltaY;
+
+	// LCD boundaries
+	if(newX < 0)	newX = 0;
+	if(newX > 127)	newX = 127;
+	if(newY < 0)	newY = 0;
+	if(newY > 119)	newY = 119;
+
+	// send data to FIFO
+	data.x = newX;
+	data.y = newY;
+	RxFifo_Put(data);
+
+	// update globals
+	x = newX;
+	y = newY;
 }
+#endif
+
 
 //******** Consumer *************** 
 void Consumer(void){
 	rxDataType data;
-	// Your Code Here
+	
+	// wait for input data
+	RxFifo_Get(&data);
+
+	// erase old crosshair
+	BSP_LCD_DrawCrosshair(prevx, prevy, LCD_BLACK);
+
+	// draw new crosshair
+	BSP_LCD_DrawCrosshair(data.x, data.y, LCD_WHITE);
+
+	// show x and y
+	BSP_LCD_Message(1, 0, 0, "X=", data.x);
+	BSP_LCD_Message(1, 0, 10, "Y=", data.y);
+
+	// store current position to erase
+	prevx = data.x;
+	prevy = data.y;
 }
 
 //******** Main *************** 

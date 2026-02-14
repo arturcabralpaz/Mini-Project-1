@@ -1432,8 +1432,23 @@ void BSP_LCD_PlotIncrement(void){
 // 			string	pointer to NULL-terminated ASCII string
 //  		value	16-bit number in unsigned decimal format
 // outputs: none
-void BSP_LCD_Message (int device, int line, int col, char *string, unsigned int value){
-  // Your Code Here
+void BSP_LCD_Message (int device, int line, int col, char *string, int32_t value){
+  unsigned int len;
+
+  // specify which logical screen top (0) bottom (1)
+  if(device == 1){
+    line = 12;    // bottom screen (line 12)
+  }
+  // check if input for line and col fall within the range
+  if(line < 0 || line > 12) return;
+  if(col < 0 || col > 20) return;
+
+  // print the string
+  len = BSP_LCD_DrawString(col, line, string, 0xFFFF);
+
+  // print the numerical value
+  BSP_LCD_SetCursor(col + len, line);
+  BSP_LCD_OutUDec(value, 0xFFFF);
 }
 
 //------------BSP_LCD_DrawCrosshaire-------------------
@@ -1443,6 +1458,29 @@ void BSP_LCD_Message (int device, int line, int col, char *string, unsigned int 
 //			color	specifies the color of the crosshair
 // outputs: none
 void BSP_LCD_DrawCrosshair(int16_t x, int16_t y, int16_t color) {
-  // Your Code Here
+  int16_t arm = 5;   // length of crosshair
+  int16_t x0, x1, y0, y1; //start/end points
+  
+  // LCD width (x range)
+  if(x < 0)    x = 0;
+  if(x > 127)  x = 127;
+  
+  // LCD height (y range) must stay with top logical display boundary
+  if(y < 0)    y = 0;
+  if(y > 119)  y = 119;
+
+  // endpoints
+  x0 = x - arm;           // left end of horizontal line
+  if(x0 < 0)   x0 = 0;    // clip to left LCD boundary
+  x1 = x + arm;           // right end of horizontal line
+  if(x1 > 127) x1 = 127;  // clip to right LCD boundary
+  y0 = y - arm;           // top end of vertical line
+  if(y0 < 0)   y0 = 0;    // clip to top LCD boundary
+  y1 = y + arm;           // bottom of vertical line
+  if(y1> 119)  y1 = 119;  // clip to bottom of top logical display
+
+  // draw the crosshair
+  BSP_LCD_DrawFastHLine(x0, y, (x1 - x0 + 1), color);
+  BSP_LCD_DrawFastVLine(x, y0, (y1 - y0 + 1), color);
 }
 

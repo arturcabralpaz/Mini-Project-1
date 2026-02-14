@@ -272,12 +272,12 @@ void BSP_LCD_PlotIncrement(void);
 // Divide the LCD into two logical partitions and provide
 // an interface to output a string
 // inputs: 	device	specifies top(0) or bottom(1)
-//					line 		specifies line number (0-5)
+//					line 		specifies line number (0-12)
 //                  col     specifies column number (0-20)
 // 					string	pointer to NULL-terminated ASCII string
-//  				value		16-bit number in unsigned decimal format
+//  				value		32-bit number in unsigned decimal format
 // outputs: none
-void BSP_LCD_Message(int device, int line, int col, char *string, unsigned int value);
+void BSP_LCD_Message(int device, int line, int col, char *string, int32_t value);
 
 
 //------------BSP_LCD_DrawCrosshaire-------------------
@@ -286,4 +286,4 @@ void BSP_LCD_Message(int device, int line, int col, char *string, unsigned int v
 // inputs: 	x				specifies top(0) or bottom(1)
 //					y 			specifies line number (0-5)
 // outputs: none
-void BSP_LCD_DrawCrosshair(int16_t x, int16_t y, int16_t bgColor);
+void BSP_LCD_DrawCrosshair(int16_t x, int16_t y, int16_t Color);
